@@ -49,7 +49,6 @@ Persistent chat data is stored in `data/chat-data.txt`, relative to the server's
 - `src/teamchat/ProtocolCodec.java` — CUSTOM and JSON message encoding and decoding
 - `src/teamchat/ServerMetrics.java` — connection and message metrics
 - `src/teamchat/WebClientPage.java` — browser HTML, CSS, and JavaScript
-- `src/teamchat/MessageStore.java` — unused in-memory store retained from the first draft
 - `tools/PerformanceBenchmark.java` — functional and performance benchmark
 - `docs/Design-and-Evaluation.pdf` — design, tests, and measured performance
 
