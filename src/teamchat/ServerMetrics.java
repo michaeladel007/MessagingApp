@@ -3,10 +3,11 @@ package teamchat; // الكلاس تابع لنفس الـpackage اللي في�
 import java.util.concurrent.atomic.AtomicInteger; // عداد int يمكن تحديثه بأمان من أكتر من thread.
 import java.util.concurrent.atomic.AtomicLong; // نفس الفكرة باستخدام long لاستيعاب أعداد أكبر.
 
-// مسؤولية الكلاس: تجميع إحصائيات السيرفر ومتابعة الاتصالات والرسائل.
+// مسؤولية الكلاس: تجميع إحصائيات السيرفر وتجهيزها بصيغة JSON للعرض والمراقبة.
 // العدادات بتبدأ من الصفر مع كل تشغيل؛ الكلاس نفسه مش بيحفظ إحصائياته على الديسك.
 // Atomic بتحمي كل عملية على عداد واحد من تداخل الـthreads، من غير synchronized هنا.
 public class ServerMetrics {
+    private final long startMs = System.currentTimeMillis(); // وقت إنشاء الكائن بالمللي ثانية؛ بنستخدمه لحساب مدة التشغيل.
     // private: الاستخدام من داخل الكلاس. final: مرجع العداد ثابت، لكن قيمته الداخلية بتتغير.
     private final AtomicInteger activeConnections = new AtomicInteger(0); // عدد اتصالات SSE المفتوحة؛ مش عدد المستخدمين المختلفين.
     private final AtomicLong totalMessages = new AtomicLong(0); // عدد الرسائل الجديدة اللي السيرفر قبلها في التشغيل الحالي.
@@ -31,5 +32,19 @@ public class ServerMetrics {
             customCount.incrementAndGet(); // الرسالة دي تتضاف لعداد CUSTOM.
         }
     }
-}
 
+    public String toJson(int storedCount) { // storedCount جاي من ChatRepository، وممكن يشمل رسائل محفوظة من تشغيلات سابقة.
+        long seconds = Math.max(1L, (System.currentTimeMillis() - startMs) / 1000L); // مدة التشغيل بثواني كاملة؛ أقل قيمة 1 عشان نمنع القسمة على صفر.
+        double rate = (double) totalMessages.get() / seconds; // متوسط الرسائل في الثانية من بداية التشغيل؛ التحويل لـdouble يمنع فقد الجزء العشري في القسمة.
+        // get() بتقرأ قيمة العداد بأمان. كل قراءة آمنة لوحدها، لكن كل القيم مش بتتقري في لحظة واحدة.
+        return "{" // بداية JSON object؛ الميثود بترجع String ومش بتبعت الرد على الشبكة بنفسها.
+                + "\"activeConnections\":" + activeConnections.get() + "," // عدد اتصالات SSE النشطة حاليًا.
+                + "\"totalMessages\":" + totalMessages.get() + "," // عدد الرسائل المقبولة في التشغيل الحالي.
+                + "\"storedMessages\":" + storedCount + "," // إجمالي الرسائل الموجودة في مستودع الرسائل، بما فيها التاريخ المحفوظ.
+                + "\"customCount\":" + customCount.get() + "," // عدد رسائل CUSTOM في التشغيل الحالي.
+                + "\"jsonCount\":" + jsonCount.get() + "," // عدد رسائل JSON في التشغيل الحالي.
+                + "\"wireBytes\":" + wireBytes.get() + "," // مجموع أحجام الـpayload للرسائل الجديدة المقبولة.
+                + "\"messagesPerSec\":" + String.format(java.util.Locale.ROOT, "%.2f", rate) // رقم عشري بمنزلتين؛ ROOT تثبت النقطة العشرية عشان JSON يبقى صحيح.
+                + "}"; // إغلاق JSON object؛ السيرفر بيستخدم النص في /metrics وأحداث metrics على SSE.
+    }
+}
