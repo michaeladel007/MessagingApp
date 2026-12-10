@@ -440,19 +440,21 @@ public class WebClientPage {
         refreshGroupDetails();
         connectStream();
       }
-
+// Stores the timer used to automatically hide notifications.
       let noticeTimer;
+  // Displays a temporary notification to provide feedback to the user.
       function notify(message) {
         const notice = document.getElementById("notice"); notice.textContent = message; notice.hidden = false;
         clearTimeout(noticeTimer); noticeTimer = setTimeout(() => { notice.hidden = true; }, 3800);
       }
-
+// Loads previously saved messages for the currently selected conversation.
       function loadHistory() {
         try { messages = JSON.parse(localStorage.getItem(roomKey()) || "[]"); } catch (e) { messages = []; }
         seenIds.clear(); lastSeenId = 0;
         for (const m of messages) { seenIds.add(m.id); lastSeenId = Math.max(lastSeenId, m.id); }
         renderLog();
       }
+  // Saves the current conversation history in the browser's local storage.
       function saveHistory() { try { localStorage.setItem(roomKey(), JSON.stringify(messages)); } catch (e) { /* Browser storage may be full. */ } }
 
       function connectStream() {
