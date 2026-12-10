@@ -196,8 +196,11 @@ public class WebClientPage {
       <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
       <script>
+  // Stores the username of the currently authenticated user.
       let username = "";
+  // Stores the authentication token used for authorized server requests.
       let token = "";
+  // Holds the active Server-Sent Events connection.
       let source = null;
       let currentRoom = "General";
       let lastSeenId = 0;
