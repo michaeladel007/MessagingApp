@@ -208,8 +208,11 @@ public class WebClientPage {
       let lastSeenId = 0;
   // Stores the messages currently displayed in the conversation.
       let messages = [];
+  // Keeps track of received message IDs to prevent duplicates.
       const seenIds = new Set();
+  // Generates the authorization header using the current authentication token.
       const authHeader = () => ({ "Authorization": `Bearer ${token}` });
+  // Generates a unique local storage key for each user's conversation history.
       const roomKey = () => `csen503_chat_${username.toLowerCase()}_${currentRoom.toLowerCase()}`;
 
       async function authenticate(mode) {
