@@ -202,8 +202,11 @@ public class WebClientPage {
       let token = "";
   // Holds the active Server-Sent Events connection.
       let source = null;
+  // Tracks the currently selected group or direct conversation.
       let currentRoom = "General";
+  // Tracks the latest received message ID to avoid missing updates.
       let lastSeenId = 0;
+  // Stores the messages currently displayed in the conversation.
       let messages = [];
       const seenIds = new Set();
       const authHeader = () => ({ "Authorization": `Bearer ${token}` });
