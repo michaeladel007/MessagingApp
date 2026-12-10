@@ -214,7 +214,7 @@ public class WebClientPage {
       const authHeader = () => ({ "Authorization": `Bearer ${token}` });
   // Generates a unique local storage key for each user's conversation history.
       const roomKey = () => `csen503_chat_${username.toLowerCase()}_${currentRoom.toLowerCase()}`;
-
+// Handles user login and registration by sending credentials to the server.
       async function authenticate(mode) {
         const user = document.getElementById("userInput").value.trim();
         const password = document.getElementById("passwordInput").value;
@@ -233,7 +233,7 @@ public class WebClientPage {
           await enterChat();
         } catch (e) { hint.textContent = e.message || "Could not sign in."; }
       }
-
+// Switches to the chat interface and initializes groups, presence, and real-time communication.
       async function enterChat() {
         document.getElementById("login").style.display = "none";
         document.getElementById("chat").style.display = "flex";
@@ -244,7 +244,7 @@ public class WebClientPage {
         await refreshPresence();
         connectStream();
       }
-
+// Signs out the user, closes the active connection, and clears saved session data.
       function signOut() {
         if (source) source.close();
         localStorage.removeItem("csen503_token"); localStorage.removeItem("csen503_username");
